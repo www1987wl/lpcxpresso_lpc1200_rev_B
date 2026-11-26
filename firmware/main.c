@@ -10,6 +10,8 @@
 #define GPIO0_CLR     REG32(0x50000010)
 #define GPIO0_NOT     REG32(0x50000014)
 #define GPIO0_DIR     REG32(0x50000020)
+#define WDT_MODE      REG32(0x40004000)
+#define WDT_FEED      REG32(0x40004008)
 #define ADC_CR        REG32(0x40020000)
 #define ADC_INTEN     REG32(0x4002000c)
 #define ADC_DR0       REG32(0x40020010)
@@ -39,6 +41,12 @@ __attribute__((noreturn)) void Default_Handler(void)
 
 __attribute__((noreturn)) void Reset_Handler(void)
 {
+    /* The LPC122x boot ROM can leave the watchdog enabled. */
+    SYSAHBCLKCTRL |= BIT(15);
+    WDT_MODE = 0;
+    WDT_FEED = 0xaa;
+    WDT_FEED = 0x55;
+
     for (uint32_t *dst = &_bss_start; dst < &_bss_end; ++dst) {
         *dst = 0;
     }
